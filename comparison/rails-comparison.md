@@ -13,6 +13,7 @@ Side-by-side of the settlement rails an agentic-commerce merchant or buyer agent
 | **EURC on Base** | ~2 s confirmation, ~12 min hard finality | Same as USDC on Base | Sub-cent gas; Circle issuer fees off-chain[^eurc-fees] | None on-chain | High — same as USDC on Base |
 | **BTC on-chain** | ~10 min/block; 6-conf (~60 min) standard for high-value[^btc-finality] | Probabilistic; deeper confirmations = higher confidence | Variable sat/vB; $1–$30+ depending on mempool[^btc-fees] | None on-chain | Medium — well-known but slow for agentic UX |
 | **BTC over Lightning** | Sub-second routing; settlement on close-out[^ln-finality] | Channel-balance updates are instant; on-chain only at channel open/close | Routing fees often <1 sat; sometimes higher on multi-hop[^ln-fees] | None on-chain | Medium — Lightning Labs, LDK, Fewsats; node-ops overhead |
+| **Nano (XNO)** | ~0.2 s average confirmation[^nano-speed] | Irreversible on confirmation via Open Representative Voting; no L1/rollup finality wait[^nano-finality] | Zero — no gas, no fee market, no validator tip, so a fee cannot spike[^nano-fees] | None on-chain; irreversible once confirmed, refunds are merchant-initiated[^nano-dispute] | Medium — RPC clients in most languages; live `nano:mainnet` x402 settlement SDKs[^nano-dx] |
 | **Visa Trusted Agent (TAP)** | T+0–T+1 authorization; T+1–T+3 settlement to merchant[^visa-settle] | Authorization → capture → settlement → chargeback window | Interchange + scheme + acquirer markup; agent surcharges TBD[^visa-fees] | Full chargeback model; agent-specific scheme rules emerging[^visa-disputes] | High — every card processor, but agent-specific endpoints still rolling |
 | **Mastercard Agent Pay** | T+0–T+1 authorization; T+1–T+3 settlement[^mc-settle] | Same as Visa | Interchange + scheme + acquirer markup[^mc-fees] | Full chargeback model; Agent Pay-specific rules[^mc-disputes] | High — every card processor with Agent Pay support |
 | **SEPA Credit Transfer (EU)** | T+1 batch; SEPA Instant ~10 s when both banks support[^sepa-speed] | Bank-confirmed; reversal limited window | Often free for retail; Instant fees vary[^sepa-fees] | Recall mechanism (R-transactions); not a chargeback[^sepa-recall] | Low–Medium — bank APIs vary; PSD2 open banking helps |
@@ -39,6 +40,7 @@ A few patterns to call out.
 
 - **Best-supported in agent SDKs (April 2026):** USDC on Base (x402, Coinbase, Stripe, Cloudflare), USDC on Ethereum L1 (every EVM SDK), card rails via Stripe.
 - **Best for sub-cent metering:** Lightning (BTC). x402 on Base is competitive but on-chain gas sets a floor.
+- **Only rail that is structurally feeless and instant-final:** Nano (XNO). There is no gas and no fee market, so a sub-cent payment cannot be priced off the rail by a gas spike; finality is irreversible at confirmation (no L1/rollup wait).[^nano-fees][^nano-finality]
 - **Best for irrevocable instant settlement to a bank account:** FedNow (US), SEPA Instant (EU). Both are fiat-only; agentic-card protocols ride on top.
 - **Best for emerging-market consumers:** USDT on Tron. Tooling is heavier than EVM, but demand is real.
 - **Worst for synchronous agent UX:** BTC on-chain. The 10-minute block time is too slow for most agent loops; use Lightning if you need BTC settlement and speed.
@@ -68,6 +70,11 @@ A few patterns to call out.
 [^btc-fees]: Bitcoin fee market — mempool.space historical data.
 [^ln-finality]: Lightning Network channel-update model — Lightning Labs documentation.
 [^ln-fees]: Lightning routing fees — Lightning network analytics dashboards.
+[^nano-speed]: Nano confirmation time — Nano docs, *Protocol Design: Introduction* (<https://docs.nano.org/protocol-design/introduction>): "Average transaction confirmation time during typical network conditions is 0.2 seconds."
+[^nano-finality]: Nano finality — Nano docs, *Open Representative Voting* (<https://docs.nano.org/protocol-design/orv-consensus>): "deterministic finality (irreversible, full-settlement) is achieved in a short period of time, typically less than 1 second." Each transaction is a single block on its own account-chain; there is no layered L1/rollup finality window.
+[^nano-fees]: Nano fee structure — Nano docs, *Protocol Design: Introduction* (<https://docs.nano.org/protocol-design/introduction>): "feeless transactions"; the protocol has no transaction fees and no fee market.
+[^nano-dispute]: As with other crypto rails, a confirmed Nano transfer is final on-chain and has no chargeback; refunds are merchant-initiated reverse transfers. See Nano docs (<https://docs.nano.org/>).
+[^nano-dx]: Nano tooling — RPC clients and SDKs in most languages; public developer index at <https://hub.nano.org/> and <https://nanodirectory.info/>. Live `nano:mainnet` x402 settlement exists: the exact-scheme facilitator reports `exact/nano:mainnet/XNO` and `@x402nano/exact` / `pursekeeper/x402-nano-exact` implement it for the x402 SDK.
 [^visa-settle]: Visa settlement timeline — Visa merchant documentation; agent-specific scheme rules emerging via TAP.
 [^visa-fees]: Visa interchange schedule — Visa publicly published interchange tables.
 [^visa-disputes]: Visa Trusted Agent dispute rules — Visa TAP announcements; rules evolving in 2026.
