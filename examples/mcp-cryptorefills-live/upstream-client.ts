@@ -3,7 +3,7 @@
 // Thin HTTP client for the public Cryptorefills MCP server.
 // Endpoint:    https://api.cryptorefills.com/mcp/http
 // Transport:   stateless HTTP, JSON-RPC 2.0
-// Auth:        none for catalog operations
+// Auth:        none for the catalog; validateOrder and createOrder need an API key (CRYPTOREFILLS_MCP_KEY)
 // Required UA: Cryptorefills-MCP/1.0 (we send the -Demo/0.1 variant so traffic is identifiable in upstream analytics).
 //
 // Rate limit: 1 req/s by default (very conservative). Override via CRYPTOREFILLS_RATE_LIMIT_RPS.
@@ -13,6 +13,7 @@ const ENDPOINT = process.env.CRYPTOREFILLS_MCP_URL ?? "https://api.cryptorefills
 const USER_AGENT = "Cryptorefills-MCP-Demo/0.1 (https://github.com/cryptorefills/agentic-commerce)";
 const REQUEST_TIMEOUT_MS = Number(process.env.CRYPTOREFILLS_TIMEOUT_MS ?? 5000);
 const RATE_LIMIT_RPS = Number(process.env.CRYPTOREFILLS_RATE_LIMIT_RPS ?? 1);
+const API_KEY = process.env.CRYPTOREFILLS_MCP_KEY;
 const PROTOCOL_VERSION = "2024-11-05";
 
 interface JsonRpcRequest {
@@ -67,6 +68,7 @@ async function rateLimitedFetch<T>(body: JsonRpcRequest): Promise<JsonRpcRespons
         "Content-Type": "application/json",
         Accept: "application/json, text/event-stream",
         "User-Agent": USER_AGENT,
+        ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}),
       },
       body: JSON.stringify(body),
       signal: controller.signal,

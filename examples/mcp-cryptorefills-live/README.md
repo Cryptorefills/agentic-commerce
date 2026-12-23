@@ -22,7 +22,7 @@ Cryptorefills-style digital-goods commerce is a useful demo domain for agentic c
 
 - Node.js >= 20.10
 - pnpm >= 9 (or npm/yarn)
-- No API keys. No environment variables required.
+- No API key for the catalog tools. `validateOrder` and `createOrder` need a Cryptorefills MCP API key: request access at <https://www.cryptorefills.com/en/account/developers>, then set `CRYPTOREFILLS_MCP_KEY`. Without it those two tools return an error with the code `mcp_key_required`.
 - Internet access to `api.cryptorefills.com`.
 
 ```bash
@@ -84,8 +84,8 @@ Any MCP client that spawns a stdio child process and speaks JSON-RPC will work �
 | `getProductPrice` | `{ brand_name, country_code, face_value, coin, promo_code? }` | `tools/call` | Price a range product at a chosen face value | None |
 | `getPaymentViasWithCurrencies` | `{}` | `tools/call` | List payment methods + currency/network combos | None |
 | `getOrderStatus` | `{ order_id }` | `tools/call` | Look up the status of a previously submitted order | None |
-| `validateOrder` | `{ body }` | `tools/call` | Pre-flight validation against business rules. No commit. | None |
-| `createOrder` | `{ body }` | `tools/call` | Submit a new order. Order is created in PENDING state and expires without x402 payment. | **PENDING order created upstream — but no payment in this demo.** |
+| `validateOrder` | `{ body }` | `tools/call` | Pre-flight validation against business rules. No commit. Needs an API key. | None |
+| `createOrder` | `{ body }` | `tools/call` | Submit a new order. Needs an API key. Order is created in PENDING state and expires without x402 payment. | **PENDING order created upstream — but no payment in this demo.** |
 
 9 tools total. All return `[upstream error] ...` if the upstream is unreachable.
 
